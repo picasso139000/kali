@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أساسيات Kali Linux — الدليل الشامل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070910;--bg2:#0b0d16;--panel:#0f1220;--panel2:#141728;
+  --line:#1c2236;--line2:#252e46;--txt:#e5e9f4;--muted:#8892a8;--dim:#576078;
+  --red:#ff4040;--cyan:#2dd4bf;--amber:#fbbf24;--green:#34d399;
+  --violet:#a78bfa;--blue:#60a5fa;--orange:#fb923c;
+  --mono:'JetBrains Mono',monospace;--sans:'IBM Plex Sans Arabic',sans-serif;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.9;font-size:16px;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 600px at 95% -5%,rgba(45,212,191,.07),transparent 55%),radial-gradient(700px 500px at -5% 15%,rgba(167,139,250,.05),transparent 50%);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.022;background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px)}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+
+/* topbar */
+.topbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60}
+.topbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green),var(--amber));transition:width .08s}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(7,9,16,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);margin:0 -22px}
+.nav .in{max-width:940px;margin:0 auto;padding:10px 22px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nav .brand{font-family:var(--mono);font-size:11px;color:var(--dim);margin-inline-end:auto}
+.nav .brand b{color:var(--cyan)}
+.nav a{font-family:var(--mono);font-size:10.5px;text-decoration:none;color:var(--muted);border:1px solid var(--line);padding:4px 9px;border-radius:99px;transition:.2s}
+.nav a:hover{color:var(--txt);border-color:var(--line2)}
+
+/* hero */
+.hero{padding:52px 0 28px;text-align:center}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:4px;color:var(--cyan);text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(26px,5.5vw,48px);font-weight:700;line-height:1.12;margin:0 0 12px;letter-spacing:-.5px}
+.g1{background:linear-gradient(90deg,var(--cyan),var(--blue));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.g2{background:linear-gradient(90deg,var(--amber),var(--orange));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);max-width:640px;margin:0 auto;font-size:15.5px}
+.herometa{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.chip{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:99px}
+.chip b{color:var(--amber)}
+.icard{display:flex;align-items:center;gap:12px;justify-content:center;margin:20px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 17px;max-width:420px}
+.icard .av{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),#0a3d38);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;color:#031a18;font-size:17px;flex:none}
+.icard .t b{display:block;font-size:13.5px}
+.icard .t small{color:var(--dim);font-family:var(--mono);font-size:10.5px}
+
+/* parts */
+.part{margin:46px 0;scroll-margin-top:68px;--acc:var(--cyan);--soft:rgba(45,212,191,.1)}
+.part.a{--acc:var(--amber);--soft:rgba(251,191,36,.1)}
+.part.g{--acc:var(--green);--soft:rgba(52,211,153,.1)}
+.part.v{--acc:var(--violet);--soft:rgba(167,139,250,.1)}
+.part.r{--acc:var(--red);--soft:rgba(255,64,64,.1)}
+.part.b{--acc:var(--blue);--soft:rgba(96,165,250,.1)}
+.phead{display:flex;align-items:center;gap:15px;padding:17px 18px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(100deg,var(--soft),transparent 65%)}
+.pnum{font-family:var(--mono);font-weight:700;font-size:22px;width:56px;height:56px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#060810;background:var(--acc);flex:none}
+.phead h2{margin:0;font-size:20px;font-weight:700}
+.phead .sub{color:var(--muted);font-size:13px;margin-top:3px}
+
+h3{font-size:18.5px;font-weight:700;margin:30px 0 5px;display:flex;align-items:center;gap:9px}
+h3 .tn{font-family:var(--mono);font-size:12.5px;color:var(--acc);border:1px solid var(--line2);border-radius:7px;padding:3px 9px;flex:none}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;color:#fff}
+p{margin:10px 0;color:#d0d8ea;font-size:15.5px}
+strong{color:#fff;font-weight:600}
+.ic{font-family:var(--mono);font-size:.84em;color:var(--acc);background:var(--soft);padding:1px 6px;border-radius:5px;direction:ltr;display:inline-block}
+ul{margin:10px 0;padding-inline-start:4px;list-style:none}
+li{position:relative;padding-inline-start:22px;margin:7px 0;color:#d0d8ea;font-size:15px}
+li::before{content:"▹";position:absolute;inset-inline-start:0;color:var(--acc);font-family:var(--mono)}
+
+/* shell */
+.shell{background:#04060c;border:1px solid var(--line);border-radius:11px;overflow:hidden;margin:12px 0}
+.shell .bar{display:flex;align-items:center;gap:6px;padding:8px 13px;background:#07090f;border-bottom:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+.shell .ttl{margin-inline-start:auto;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.shell pre{margin:0;padding:12px 15px;font-family:var(--mono);font-size:12.5px;line-height:1.85;overflow-x:auto;direction:ltr;text-align:left;white-space:pre;color:#dde3f4}
+.p{color:var(--green)}.cm{color:var(--dim)}.hl{color:var(--amber)}.ok{color:var(--green)}.err2{color:var(--red)}
+
+/* boxes */
+.box{border-radius:12px;padding:14px 17px;margin:14px 0;border:1px solid var(--line);background:var(--panel)}
+.box .bh{font-family:var(--mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.tl{border-inline-start:3px solid var(--amber);background:linear-gradient(90deg,rgba(251,191,36,.08),var(--panel) 55%)}.tl .bh{color:var(--amber)}
+.info{border-inline-start:3px solid var(--cyan);background:linear-gradient(90deg,rgba(45,212,191,.08),var(--panel) 55%)}.info .bh{color:var(--cyan)}
+.warn{border-inline-start:3px solid var(--red);background:linear-gradient(90deg,rgba(255,64,64,.08),var(--panel) 55%)}.warn .bh{color:var(--red)}
+.sec{border-inline-start:3px solid var(--green);background:linear-gradient(90deg,rgba(52,211,153,.08),var(--panel) 55%)}.sec .bh{color:var(--green)}
+.instr{border-inline-start:3px solid var(--violet);background:linear-gradient(90deg,rgba(167,139,250,.08),var(--panel) 55%)}.instr .bh{color:var(--violet)}
+
+/* check */
+.check{border:1px dashed var(--line2);border-radius:12px;padding:13px 17px;margin:16px 0;background:var(--bg2)}
+.check .q{font-weight:600;display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.check .q .qi{font-family:var(--mono);color:var(--green);flex:none}
+.check button{margin-top:9px;font-family:var(--mono);font-size:11.5px;background:transparent;border:1px solid var(--line2);color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer;transition:.2s}
+.check button:hover{border-color:var(--green);color:var(--green)}
+.check .ans{display:none;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);color:#c8f0de;font-size:14px}
+.check.open .ans{display:block}.check.open button{display:none}
+
+/* cmd grid */
+.cmdgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+@media(max-width:600px){.cmdgrid{grid-template-columns:1fr}}
+.cmd{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.cmd .cc{font-family:var(--mono);font-size:13px;color:var(--cyan);direction:ltr;text-align:left;background:#04060c;border-radius:7px;padding:5px 10px;border:1px solid var(--line2)}
+.cmd .cd{font-size:13px;color:var(--muted)}
+
+/* table */
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:380px}
+th,td{padding:9px 13px;text-align:start;border-bottom:1px solid var(--line)}
+th{background:var(--panel2);font-family:var(--mono);font-size:11.5px;color:var(--amber);font-weight:600}
+tr:last-child td{border-bottom:none}
+td b{color:#fff}
+td .mc{font-family:var(--mono);color:var(--cyan);font-size:12.5px;direction:ltr;display:inline-block}
+
+/* tools grid */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+@media(max-width:640px){.tools{grid-template-columns:1fr}}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.tool .tico{font-size:22px;margin-bottom:6px}
+.tool .tn2{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--cyan);margin-bottom:4px}
+.tool .td{font-size:12.5px;color:var(--muted)}
+
+/* quiz */
+.quiz{margin:28px 0;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px}
+.quiz h4{margin:0 0 4px;font-size:18px}
+.quiz .qsub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.qitem{margin:15px 0;padding-top:15px;border-top:1px solid var(--line)}
+.qitem:first-of-type{border-top:none;padding-top:0}
+.qitem .qq{font-weight:600;margin-bottom:9px;font-size:14.5px}
+.opt{display:block;width:100%;text-align:start;font-family:var(--sans);font-size:14px;background:var(--bg2);border:1px solid var(--line);color:#ccd4e6;padding:9px 13px;border-radius:9px;margin:5px 0;cursor:pointer;transition:.15s}
+.opt:hover{border-color:var(--line2)}
+.opt.correct{border-color:var(--green);background:rgba(52,211,153,.09);color:#b6fce2}
+.opt.wrong{border-color:var(--red);background:rgba(255,64,64,.1);color:#ffbdbd}
+.opt.lock{cursor:default}
+.qexp{display:none;margin-top:7px;font-size:13px;color:var(--muted);background:var(--bg2);border-radius:9px;padding:8px 12px;border-inline-start:3px solid var(--green)}
+.qexp.show{display:block}
+.score{margin-top:18px;text-align:center;font-family:var(--mono);font-size:15px;color:var(--amber);display:none}
+.score.show{display:block}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);margin:28px 0}
+footer{padding:32px 0 60px;text-align:center;color:var(--dim);font-family:var(--mono);font-size:11px;border-top:1px solid var(--line);margin-top:32px}
+footer b{color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="topbar"><i id="prog"></i></div>
+<div class="nav"><div class="in">
+  <span class="brand">// <b>Kali Linux</b> · الدليل الشامل</span>
+  <a href="#p1">ما هو Kali؟</a>
+  <a href="#p2">هيكل النظام</a>
+  <a href="#p3">أوامر التنقل</a>
+  <a href="#p4">الملفات</a>
+  <a href="#p5">الشبكة</a>
+  <a href="#p6">الصلاحيات</a>
+  <a href="#p7">الحزم</a>
+  <a href="#p8">الأدوات</a>
+  <a href="#quiz">كويز</a>
+</div></div>
+
+<div class="wrap">
+<section class="hero">
+  <div class="eyebrow">Kali Linux · الدليل الشامل للمبتدئين</div>
+  <h1>أساسيات <span class="g1">Kali Linux</span><br>من <span class="g2">الصفر للاحتراف</span></h1>
+  <p>كل حاجة محتاج تعرفها عن نظام Kali Linux — من أول ما هو وليه اتعمل، لهيكل النظام، لأهم أوامر الـ Terminal، للأدوات الأمنية، كلها في مكان واحد بأسلوب بسيط وعملي.</p>
+  <div class="herometa">
+    <span class="chip">📚 <b>8</b> محاور</span>
+    <span class="chip">💻 <b>50+</b> أمر</span>
+    <span class="chip">🧩 كويز <b>15</b> سؤال</span>
+    <span class="chip">🔥 Offensive Security</span>
+  </div>
+  <div class="icard">
+    <div class="av">د</div>
+    <div class="t"><b>دكتور / محمود احمد</b><small>Kali Linux Fundamentals · Cybersecurity</small></div>
+  </div>
+</section>
+
+<!-- =========================================================== -->
+<!-- PART 1 — ما هو Kali؟ -->
+<!-- =========================================================== -->
+<section class="part" id="p1">
+<div class="phead"><div class="pnum">01</div><div><h2>ما هو Kali Linux ولماذا؟</h2><div class="sub">الهوية والغرض والمميزات</div></div></div>
+
+<h3><span class="tn">1.1</span> التعريف</h3>
+<p>الـ <strong>Kali Linux</strong> هو توزيعة لينكس مبنية على <strong>Debian</strong>، طوّرتها شركة <strong>Offensive Security</strong>. مصمّمة خصيصاً لـ اختبار الاختراق (Penetration Testing)، الأمن السيبراني، التحليل الجنائي الرقمي، والبحث الأمني.</p>
+<div class="box tl"><div class="bh">💡 الفكرة الأساسية</div>
+<p>بدل ما مختبِر الاختراق يضيّع ساعات في تثبيت مئات الأدوات الأمنية يدوياً — Kali جاهز من أول ما تثبّته. كل الأدوات موجودة بالفعل.</p></div>
+
+<h3><span class="tn">1.2</span> أشهر الاستخدامات</h3>
+<div class="tools">
+  <div class="tool"><div class="tico">🌐</div><div class="tn2">Network Pentesting</div><div class="td">اختبار اختراق الشبكات</div></div>
+  <div class="tool"><div class="tico">🕸️</div><div class="tn2">Web App Testing</div><div class="td">اختبار أمن مواقع الويب</div></div>
+  <div class="tool"><div class="tico">🔍</div><div class="tn2">Vuln Analysis</div><div class="td">تحليل الثغرات الأمنية</div></div>
+  <div class="tool"><div class="tico">📡</div><div class="tn2">Network Analysis</div><div class="td">تحليل حركة الشبكة</div></div>
+  <div class="tool"><div class="tico">🔬</div><div class="tn2">Digital Forensics</div><div class="td">التحقيق الجنائي الرقمي</div></div>
+  <div class="tool"><div class="tico">⚙️</div><div class="tn2">Reverse Engineering</div><div class="td">الهندسة العكسية</div></div>
+</div>
+
+<h3><span class="tn">1.3</span> أهم مميزاته</h3>
+<ul>
+  <li><strong>مجاني ومفتوح المصدر</strong> — تقدر تحمّله وتعدّله بحرية كاملة.</li>
+  <li><strong>+600 أداة أمنية</strong> مثبّتة جاهزة (Nmap, Metasploit, Burp, ...).</li>
+  <li><strong>يشتغل على كل حاجة</strong> — Laptop، VM، Raspberry Pi، WSL على Windows.</li>
+  <li><strong>مُحدَّث باستمرار</strong> من Offensive Security مع آخر الأدوات.</li>
+  <li><strong>مجتمع ضخم</strong> ووثائق وفيرة لأي مشكلة تواجهك.</li>
+</ul>
+
+<h3><span class="tn">1.4</span> هل هو للاستخدام اليومي؟</h3>
+<div class="box info"><div class="bh">نعم لكن...</div>
+<p>Kali مش مصمّم أساساً للاستخدام اليومي (تصفح، أفلام، عمل مكتبي). لو هدفك تعلّم الأمن السيبراني فهو <strong>الخيار الأمثل</strong>. لو هدفك سطح المكتب فقط — استخدم Ubuntu أو Linux Mint.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =========================================================== -->
+<!-- PART 2 — هيكل النظام -->
+<!-- =========================================================== -->
+<section class="part a" id="p2">
+<div class="phead"><div class="pnum">02</div><div><h2>هيكل نظام الملفات</h2><div class="sub">كل حاجة في لينكس ملف — تعرّف على الخريطة</div></div></div>
+
+<h3><span class="tn">2.1</span> الفلسفة الأساسية</h3>
+<p>في لينكس، <strong>كل شيء ملف</strong> — الأجهزة، الإعدادات، الشبكة. كلها ملفات في مجلدات. والنظام بيبدأ من جذر واحد: الـ <span class="ic">/</span> (Root).</p>
+
+<div class="box tl"><div class="bh">💡 تشبيه</div>
+<p>تخيّل شجرة مقلوبة — الجذر <span class="ic">/</span> في الأعلى وكل المجلدات والملفات تتفرّع منه للأسفل. مش زي Windows اللي عنده C:\ و D:\ منفصلين — في لينكس كل حاجة جوّه / واحدة.</p></div>
+
+<h3><span class="tn">2.2</span> أهم المجلدات</h3>
+<div class="tw"><table>
+<tr><th>المجلد</th><th>الوظيفة</th><th>أهميته للمختبِر</th></tr>
+<tr><td class="mc">/</td><td>جذر النظام — Root</td><td>نقطة البداية لكل شيء</td></tr>
+<tr><td class="mc">/home</td><td>ملفات المستخدمين</td><td>ملفاتك الشخصية هنا</td></tr>
+<tr><td class="mc">/root</td><td>ملفات مستخدم root</td><td>Home directory لـ root</td></tr>
+<tr><td class="mc">/etc</td><td>ملفات إعدادات النظام</td><td>كلمات السر، الشبكة، الخدمات</td></tr>
+<tr><td class="mc">/bin</td><td>أوامر النظام الأساسية</td><td>ls, cat, cp, mv ...</td></tr>
+<tr><td class="mc">/usr</td><td>البرامج المثبّتة</td><td>معظم الأدوات هنا</td></tr>
+<tr><td class="mc">/var/log</td><td>ملفات السجلات</td><td>مهمة في Forensics والـ SIEM</td></tr>
+<tr><td class="mc">/tmp</td><td>ملفات مؤقتة</td><td>الكل بيقدر يكتب هنا (PrivEsc)</td></tr>
+<tr><td class="mc">/proc</td><td>معلومات العمليات الجارية</td><td>معلومات الـ RAM والـ CPU</td></tr>
+</table></div>
+
+<div class="box sec"><div class="bh">🎯 ربط أمني</div>
+<p>في اختبار الاختراق، المجلدات دي أهداف مهمة: <span class="ic">/etc/passwd</span> و <span class="ic">/etc/shadow</span> للمستخدمين وكلمات السر، <span class="ic">/tmp</span> لرفع الـ shells، <span class="ic">/var/log</span> للـ logs.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =========================================================== -->
+<!-- PART 3 — التنقل -->
+<!-- =========================================================== -->
+<section class="part g" id="p3">
+<div class="phead"><div class="pnum">03</div><div><h2>التنقل في الـ Terminal</h2><div class="sub">pwd · ls · cd · المسارات المطلقة والنسبية</div></div></div>
+
+<h3><span class="tn">3.1</span> معرفة مكانك — pwd</h3>
+<p>أول سؤال تسأله لنفسك وإنت في الـ Terminal: <strong>أنا فين دلوقتي؟</strong></p>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">pwd</span></div>
+<pre><span class="p">┌──(kali㉿kali)-[~]</span>
+<span class="p">└─$</span> pwd
+/home/kali
+<span class="cm"># ~ تعني home directory الخاص بيك</span></pre></div>
+
+<h3><span class="tn">3.2</span> عرض الملفات — ls</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">ls variants</span></div>
+<pre><span class="p">$</span> ls              <span class="cm"># عرض أساسي</span>
+<span class="p">$</span> ls -l           <span class="cm"># عرض تفصيلي (الصلاحيات، الحجم، التاريخ)</span>
+<span class="p">$</span> ls -a           <span class="cm"># عرض الملفات المخفية (.bashrc مثلاً)</span>
+<span class="p">$</span> ls -la          <span class="cm"># الاثنين معاً</span>
+<span class="p">$</span> ls -lh          <span class="cm"># حجم مقروء (KB, MB بدل bytes)</span>
+<span class="p">$</span> ls /etc         <span class="cm"># عرض محتوى مجلد معيّن</span>
+
+<span class="cm"># مثال output لـ ls -la:</span>
+drwxr-xr-x  2 kali kali 4096 Jan  1 10:00 Documents
+-rw-r--r--  1 kali kali  256 Jan  1 10:00 notes.txt
+<span class="cm">                                   ↑ d=directory, -=file</span></pre></div>
+
+<h3><span class="tn">3.3</span> الانتقال — cd</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">cd commands</span></div>
+<pre><span class="p">$</span> cd Downloads      <span class="cm"># انتقل لمجلد Downloads (نسبي)</span>
+<span class="p">$</span> cd /etc/network   <span class="cm"># انتقل بمسار مطلق</span>
+<span class="p">$</span> cd ..             <span class="cm"># رجوع خطوة للخلف</span>
+<span class="p">$</span> cd ../..          <span class="cm"># رجوعين</span>
+<span class="p">$</span> cd ~              <span class="cm"># انتقل لـ home directory</span>
+<span class="p">$</span> cd /              <span class="cm"># انتقل لجذر النظام</span>
+<span class="p">$</span> cd -              <span class="cm"># ارجع للمجلد السابق</span></pre></div>
+
+<div class="box info"><div class="bh">🔑 مسار مطلق vs نسبي</div>
+<ul>
+  <li><strong>مسار مطلق:</strong> بيبدأ بـ <span class="ic">/</span> — يحدد الموقع من جذر النظام. مثال: <span class="ic">/home/kali/Desktop</span></li>
+  <li><strong>مسار نسبي:</strong> بيبدأ من مكانك الحالي. لو في /home: <span class="ic">kali/Desktop</span></li>
+</ul></div>
+
+<h3><span class="tn">3.4</span> معلومات النظام</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">system info</span></div>
+<pre><span class="p">$</span> whoami            <span class="cm"># اسم المستخدم الحالي</span>
+<span class="p">$</span> uname -a          <span class="cm"># معلومات الـ kernel والنظام</span>
+<span class="p">$</span> cat /etc/os-release <span class="cm"># إصدار التوزيعة</span>
+<span class="p">$</span> hostname          <span class="cm"># اسم الجهاز</span>
+<span class="p">$</span> id                <span class="cm"># UID, GID, المجموعات</span></pre></div>
+
+<div class="check"><div class="q"><span class="qi">?</span><span>إنت في المجلد /home/kali وعايز توصل لـ /etc بأقصر طريقة. إيه الأمر؟</span></div>
+<button onclick="this.parentElement.classList.add('open')">اظهر الإجابة</button>
+<div class="ans"><span class="ic">cd /etc</span> — مسار مطلق مباشر. أو <span class="ic">cd ../../etc</span> كمسار نسبي لكن الأول أسرع وأوضح.</div></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =========================================================== -->
+<!-- PART 4 — الملفات -->
+<!-- =========================================================== -->
+<section class="part v" id="p4">
+<div class="phead"><div class="pnum">04</div><div><h2>إدارة الملفات والمجلدات</h2><div class="sub">إنشاء · قراءة · نسخ · نقل · حذف · البحث</div></div></div>
+
+<h3><span class="tn">4.1</span> إنشاء وقراءة</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">create & read</span></div>
+<pre><span class="cm"># إنشاء</span>
+<span class="p">$</span> touch notes.txt        <span class="cm"># إنشاء ملف فاضي</span>
+<span class="p">$</span> mkdir projects          <span class="cm"># إنشاء مجلد</span>
+<span class="p">$</span> mkdir -p a/b/c          <span class="cm"># إنشاء مجلدات متداخلة</span>
+<span class="p">$</span> echo "نص" > file.txt    <span class="cm"># إنشاء ملف بمحتوى (يستبدل)</span>
+<span class="p">$</span> echo "نص" >> file.txt   <span class="cm"># إضافة للملف (append)</span>
+
+<span class="cm"># قراءة</span>
+<span class="p">$</span> cat file.txt            <span class="cm"># عرض محتوى كامل</span>
+<span class="p">$</span> less file.txt           <span class="cm"># عرض تدريجي (q للخروج)</span>
+<span class="p">$</span> head -10 file.txt       <span class="cm"># أول 10 سطور</span>
+<span class="p">$</span> tail -10 file.txt       <span class="cm"># آخر 10 سطور</span>
+<span class="p">$</span> tail -f /var/log/syslog <span class="cm"># متابعة حيّة للـ log</span>
+<span class="p">$</span> wc -l file.txt          <span class="cm"># عدد السطور</span></pre></div>
+
+<h3><span class="tn">4.2</span> النسخ والنقل والحذف</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">copy · move · delete</span></div>
+<pre><span class="cm"># نسخ</span>
+<span class="p">$</span> cp file.txt backup.txt          <span class="cm"># نسخ ملف</span>
+<span class="p">$</span> cp -r folder/ backup_folder/    <span class="cm"># نسخ مجلد كامل (-r = recursive)</span>
+
+<span class="cm"># نقل أو إعادة تسمية</span>
+<span class="p">$</span> mv old.txt new.txt              <span class="cm"># إعادة تسمية</span>
+<span class="p">$</span> mv file.txt /tmp/               <span class="cm"># نقل لمجلد تاني</span>
+
+<span class="cm"># حذف</span>
+<span class="p">$</span> rm file.txt                     <span class="cm"># حذف ملف</span>
+<span class="p">$</span> rm -r folder/                   <span class="cm"># حذف مجلد وكل محتواه</span>
+<span class="p">$</span> rmdir empty_folder/             <span class="cm"># حذف مجلد فاضي فقط</span></pre></div>
+
+<div class="box warn"><div class="bh">⚠ أوامر خطيرة جداً — لا تنفّذ من غير فهم كامل</div>
+<ul>
+  <li><span class="ic">rm -rf /</span> — بيحذف كل النظام بلا رجعة!</li>
+  <li><span class="ic">sudo rm -rf *</span> — بيحذف كل حاجة في المجلد الحالي!</li>
+  <li><span class="ic">dd</span> بمعاملات خاطئة — ممكن يمسح القرص كله.</li>
+</ul></div>
+
+<h3><span class="tn">4.3</span> البحث</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">find & grep</span></div>
+<pre><span class="cm"># البحث عن ملفات</span>
+<span class="p">$</span> find /home -name "*.txt"          <span class="cm"># بحث بالاسم</span>
+<span class="p">$</span> find / -name "flag.txt" 2>/dev/null <span class="cm"># بحث كامل + تجاهل errors</span>
+<span class="p">$</span> find /tmp -type f -size +100M      <span class="cm"># ملفات أكبر من 100MB</span>
+<span class="p">$</span> find . -name "*.conf" -readable    <span class="cm"># ملفات conf قابلة للقراءة</span>
+
+<span class="cm"># البحث داخل الملفات</span>
+<span class="p">$</span> grep "password" config.txt         <span class="cm"># ابحث عن كلمة</span>
+<span class="p">$</span> grep -i "password" config.txt      <span class="cm"># بحث case-insensitive</span>
+<span class="p">$</span> grep -r "admin" /etc/              <span class="cm"># بحث في كل ملفات مجلد</span>
+<span class="p">$</span> grep -rn "secret" . 2>/dev/null    <span class="cm"># مع رقم السطر</span></pre></div>
+
+<div class="box sec"><div class="bh">🎯 ربط أمني</div>
+<p>بعد ما تاخد shell على هدف، أول حاجة بتعملها: <span class="ic">find / -name "*.txt" 2>/dev/null</span> و <span class="ic">grep -r "password" /etc 2>/dev/null</span> للبحث عن credentials مخزّنة.</p></div>
+
+<div class="check"><div class="q"><span class="qi">?</span><span>عايز تبحث عن كل الملفات اللي فيها كلمة "admin" في مجلد /var/www — مع إظهار رقم السطر. إيه الأمر؟</span></div>
+<button onclick="this.parentElement.classList.add('open')">اظهر الإجابة</button>
+<div class="ans"><span class="ic">grep -rn "admin" /var/www</span> — الـ r للبحث recursive داخل كل الملفات، والـ n لإظهار رقم السطر.</div></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =========================================================== -->
+<!-- PART 5 — الشبكة والعمليات -->
+<!-- =========================================================== -->
+<section class="part b" id="p5">
+<div class="phead"><div class="pnum">05</div><div><h2>الشبكة والعمليات</h2><div class="sub">ip · ping · ps · top · kill</div></div></div>
+
+<h3><span class="tn">5.1</span> معلومات الشبكة</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">network commands</span></div>
+<pre><span class="p">$</span> ip a               <span class="cm"># عرض كل الـ interfaces والـ IP addresses</span>
+<span class="p">$</span> ip addr             <span class="cm"># نفس الأمر</span>
+<span class="p">$</span> ip route            <span class="cm"># عرض جدول التوجيه (Default Gateway)</span>
+<span class="p">$</span> cat /etc/resolv.conf <span class="cm"># DNS servers</span>
+<span class="p">$</span> ping google.com     <span class="cm"># اختبار الاتصال</span>
+<span class="p">$</span> ping -c 4 8.8.8.8   <span class="cm"># 4 packets فقط</span>
+<span class="p">$</span> netstat -tulnp      <span class="cm"># عرض المنافذ المفتوحة</span>
+<span class="p">$</span> ss -tulnp           <span class="cm"># أحدث من netstat</span>
+<span class="p">$</span> curl ifconfig.me    <span class="cm"># عرض الـ Public IP</span></pre></div>
+
+<div class="box info"><div class="bh">🔑 مثال output لـ ip a</div>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">ip a output</span></div>
+<pre>2: eth0: &lt;BROADCAST,MULTICAST,UP&gt;
+    inet <span class="hl">192.168.1.100</span>/24 brd 192.168.1.255
+    <span class="cm"># ↑ عنوان IP بتاعك على الشبكة المحلية</span></pre></div></div>
+
+<h3><span class="tn">5.2</span> إدارة العمليات</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">process management</span></div>
+<pre><span class="p">$</span> ps aux             <span class="cm"># عرض كل العمليات الجارية</span>
+<span class="p">$</span> ps aux | grep nmap  <span class="cm"># ابحث عن عملية معيّنة</span>
+<span class="p">$</span> top                <span class="cm"># مراقبة حيّة (q للخروج)</span>
+<span class="p">$</span> htop               <span class="cm"># أجمل وأسهل (F10 للخروج)</span>
+<span class="p">$</span> kill 1234          <span class="cm"># إيقاف عملية برقمها (PID)</span>
+<span class="p">$</span> kill -9 1234       <span class="cm"># إجبار الإيقاف (SIGKILL)</span>
+<span class="p">$</span> pkill firefox      <span class="cm"># إيقاف عملية باسمها</span>
+
+<span class="cm"># تشغيل في الـ background</span>
+<span class="p">$</span> nmap 10.10.10.1 &amp;  <span class="cm"># & = background</span>
+<span class="p">$</span> jobs               <span class="cm"># عرض الـ background jobs</span>
+<span class="p">$</span> fg                 <span class="cm"># إرجاع للـ foreground</span></pre></div>
+
+<div class="check"><div class="q"><span class="qi">?</span><span>بتشغّل nmap scan وعايز تعرف هو لسه شغّال. إيه أفضل أمر؟</span></div>
+<button onclick="this.parentElement.classList.add('open')">اظهر الإجابة</button>
+<div class="ans"><span class="ic">ps aux | grep nmap</span> — بيعرض كل العمليات وبيفلتر على nmap تحديداً. أو <span class="ic">top</span> وابحث بعيونك عنه.</div></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =========================================================== -->
+<!-- PART 6 — الصلاحيات -->
+<!-- =========================================================== -->
+<section class="part r" id="p6">
+<div class="phead"><div class="pnum">06</div><div><h2>الصلاحيات والمستخدمين</h2><div class="sub">chmod · sudo · users — أساس الأمان في لينكس</div></div></div>
+
+<h3><span class="tn">6.1</span> نظام الصلاحيات</h3>
+<p>كل ملف في لينكس له 9 خانات صلاحيات: 3 للمالك (Owner)، 3 للمجموعة (Group)، 3 للباقين (Others).</p>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">permissions explained</span></div>
+<pre>-rwxr-xr--  1  kali  kali  1024  Jan 1  script.sh
+ ↑↑↑↑↑↑↑↑↑
+ │└┬┘└┬┘└┬┘
+ │ │  │  └── Others (r--) : قراءة فقط
+ │ │  └───── Group  (r-x) : قراءة + تنفيذ
+ │ └──────── Owner  (rwx) : قراءة + كتابة + تنفيذ
+ └────────── نوع الملف (- ملف، d مجلد، l رابط)</pre></div>
+
+<div class="tw"><table>
+<tr><th>الرمز</th><th>المعنى</th><th>القيمة الرقمية</th></tr>
+<tr><td><b>r</b></td><td>قراءة (Read)</td><td>4</td></tr>
+<tr><td><b>w</b></td><td>كتابة (Write)</td><td>2</td></tr>
+<tr><td><b>x</b></td><td>تنفيذ (Execute)</td><td>1</td></tr>
+<tr><td><b>-</b></td><td>لا صلاحية</td><td>0</td></tr>
+</table></div>
+
+<h3><span class="tn">6.2</span> تغيير الصلاحيات — chmod</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">chmod</span></div>
+<pre><span class="cm"># بالرموز</span>
+<span class="p">$</span> chmod +x script.sh     <span class="cm"># إضافة صلاحية تنفيذ للجميع</span>
+<span class="p">$</span> chmod -w file.txt      <span class="cm"># إزالة صلاحية الكتابة</span>
+<span class="p">$</span> chmod u+x script.sh    <span class="cm"># صلاحية تنفيذ للمالك فقط</span>
+
+<span class="cm"># بالأرقام</span>
+<span class="p">$</span> chmod 755 script.sh    <span class="cm"># rwxr-xr-x (مشترك شائع)</span>
+<span class="p">$</span> chmod 644 file.txt     <span class="cm"># rw-r--r-- (ملف عادي)</span>
+<span class="p">$</span> chmod 600 secret.key   <span class="cm"># rw------- (المالك فقط)</span>
+<span class="p">$</span> chmod 777 shared/      <span class="cm"># rwxrwxrwx (الكل - خطير!)</span>
+
+<span class="cm"># حساب الأرقام: 7 = 4+2+1 = rwx</span>
+<span class="cm">               5 = 4+0+1 = r-x</span>
+<span class="cm">               4 = 4+0+0 = r--</span></pre></div>
+
+<h3><span class="tn">6.3</span> sudo والمستخدمين</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">sudo & users</span></div>
+<pre><span class="p">$</span> sudo command           <span class="cm"># تنفيذ أمر كـ root</span>
+<span class="p">$</span> sudo -l                <span class="cm"># عرض أوامر sudo المتاحة لك</span>
+<span class="p">$</span> sudo su                <span class="cm"># فتح shell كـ root</span>
+<span class="p">$</span> su username            <span class="cm"># التبديل لمستخدم آخر</span>
+<span class="p">$</span> whoami                 <span class="cm"># من أنت الآن</span>
+<span class="p">$</span> id                     <span class="cm"># UID + GID + Groups</span>
+<span class="p">$</span> cat /etc/passwd        <span class="cm"># قائمة المستخدمين</span>
+<span class="p">$</span> cat /etc/shadow        <span class="cm"># هاشات كلمات السر (root فقط)</span></pre></div>
+
+<div class="box sec"><div class="bh">🎯 ربط أمني — PrivEsc</div>
+<p><span class="ic">sudo -l</span> هو أول أمر تشغّله بعد ما تدخل هدف — بيعرضلك الأوامر اللي تقدر تشغّلها كـ root بدون باسوورد. أي أمر في الـ list ده = ممكن تصعّد صلاحياتك.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =========================================================== -->
+<!-- PART 7 — إدارة الحزم -->
+<!-- =========================================================== -->
+<section class="part a" id="p7">
+<div class="phead"><div class="pnum">07</div><div><h2>إدارة الحزم والبرامج</h2><div class="sub">APT · تثبيت · حذف · تحديث</div></div></div>
+
+<h3><span class="tn">7.1</span> أوامر APT الأساسية</h3>
+<p>Kali مبني على Debian — بيستخدم <strong>APT</strong> (Advanced Package Tool) لإدارة البرامج.</p>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">apt commands</span></div>
+<pre><span class="cm"># تحديث</span>
+<span class="p">$</span> sudo apt update           <span class="cm"># تحديث قوائم الحزم (مهم قبل أي تثبيت)</span>
+<span class="p">$</span> sudo apt upgrade          <span class="cm"># ترقية كل البرامج المثبّتة</span>
+<span class="p">$</span> sudo apt full-upgrade     <span class="cm"># ترقية شاملة</span>
+
+<span class="cm"># تثبيت وحذف</span>
+<span class="p">$</span> sudo apt install nmap     <span class="cm"># تثبيت أداة</span>
+<span class="p">$</span> sudo apt install -y nmap  <span class="cm"># تثبيت بدون سؤال</span>
+<span class="p">$</span> sudo apt remove nmap      <span class="cm"># حذف (الإعدادات بتفضل)</span>
+<span class="p">$</span> sudo apt purge nmap       <span class="cm"># حذف كامل مع الإعدادات</span>
+<span class="p">$</span> sudo apt autoremove       <span class="cm"># حذف الحزم غير المستخدمة</span>
+
+<span class="cm"># بحث ومعلومات</span>
+<span class="p">$</span> apt search metasploit     <span class="cm"># البحث عن أداة</span>
+<span class="p">$</span> apt show nmap             <span class="cm"># معلومات عن أداة</span>
+<span class="p">$</span> dpkg -l | grep nmap       <span class="cm"># هل الأداة مثبّتة؟</span></pre></div>
+
+<div class="box tl"><div class="bh">💡 روتين مهم</div>
+<p>قبل ما تثبّت أي حاجة، دايماً اعمل <span class="ic">sudo apt update</span> أولاً عشان تتأكد إن القوائم محدّثة وهتثبّت آخر إصدار.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =========================================================== -->
+<!-- PART 8 — أدوات Kali الأشهر -->
+<!-- =========================================================== -->
+<section class="part g" id="p8">
+<div class="phead"><div class="pnum">08</div><div><h2>أشهر أدوات Kali</h2><div class="sub">نظرة سريعة على الأدوات الأكثر استخداماً</div></div></div>
+
+<h3><span class="tn">8.1</span> جدول الأدوات</h3>
+<div class="tw"><table>
+<tr><th>الأداة</th><th>الاستخدام</th><th>مثال سريع</th></tr>
+<tr><td><b>Nmap</b></td><td>فحص الشبكات والمنافذ</td><td class="mc">nmap -sV 192.168.1.1</td></tr>
+<tr><td><b>Wireshark</b></td><td>تحليل حركة الشبكة</td><td>GUI — افتحه وحدد الـ interface</td></tr>
+<tr><td><b>Metasploit</b></td><td>استغلال الثغرات</td><td class="mc">msfconsole</td></tr>
+<tr><td><b>Burp Suite</b></td><td>اختبار أمن الويب</td><td>GUI — web proxy</td></tr>
+<tr><td><b>Hydra</b></td><td>Brute Force كلمات السر</td><td class="mc">hydra -l admin -P pass.txt ssh://ip</td></tr>
+<tr><td><b>John</b></td><td>كسر الهاشات</td><td class="mc">john --wordlist=rockyou.txt hash.txt</td></tr>
+<tr><td><b>SQLMap</b></td><td>اكتشاف SQLi آلياً</td><td class="mc">sqlmap -u "http://site/id=1"</td></tr>
+<tr><td><b>Aircrack-ng</b></td><td>اختبار أمن Wi-Fi</td><td class="mc">aircrack-ng -w wordlist capture.cap</td></tr>
+<tr><td><b>Gobuster</b></td><td>Directory/DNS brute-force</td><td class="mc">gobuster dir -u http://site -w list.txt</td></tr>
+<tr><td><b>Nikto</b></td><td>فحص ثغرات ويب سريع</td><td class="mc">nikto -h http://target.com</td></tr>
+</table></div>
+
+<h3><span class="tn">8.2</span> أوامر مفيدة خاصة بـ Kali</h3>
+<div class="shell"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">kali-specific</span></div>
+<pre><span class="cm"># عرض كل الأدوات المثبّتة</span>
+<span class="p">$</span> kali-tweaks           <span class="cm"># أداة إعداد Kali</span>
+<span class="p">$</span> locate nmap           <span class="cm"># إيجاد مسار أداة</span>
+<span class="p">$</span> which nmap            <span class="cm"># مسار الأداة في PATH</span>
+
+<span class="cm"># Wordlists جاهزة في Kali</span>
+<span class="p">$</span> ls /usr/share/wordlists/
+rockyou.txt.gz  dirb/  dirbuster/  ...
+<span class="p">$</span> gunzip /usr/share/wordlists/rockyou.txt.gz</pre></div>
+
+<div class="box instr"><div class="bh">🎙 ملاحظة المدرّب</div>
+<p>الأدوات دي هتتعلمها بالتفصيل في شابترات منفصلة. المهم دلوقتي إنك تعرف إنها موجودة وليه كل واحدة بتُستخدم. الـ Terminal هو بيتك — اتقنه وكل حاجة تانية هتبقى سهلة.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =========================================================== -->
+<!-- CHEAT SHEET -->
+<!-- =========================================================== -->
+<section id="cheat" style="scroll-margin-top:68px">
+<h3 style="font-size:21px;margin-bottom:14px">📋 Cheat Sheet — أسرع مرجع</h3>
+<div class="cmdgrid">
+  <div class="cmd"><div class="cc">pwd</div><div class="cd">مكانك الحالي</div></div>
+  <div class="cmd"><div class="cc">ls -la</div><div class="cd">عرض كل الملفات تفصيلي</div></div>
+  <div class="cmd"><div class="cc">cd /path</div><div class="cd">انتقل لمسار</div></div>
+  <div class="cmd"><div class="cc">cat file</div><div class="cd">عرض محتوى ملف</div></div>
+  <div class="cmd"><div class="cc">grep -r "text" .</div><div class="cd">بحث في كل الملفات</div></div>
+  <div class="cmd"><div class="cc">find / -name "f" 2>/dev/null</div><div class="cd">بحث عن ملف</div></div>
+  <div class="cmd"><div class="cc">chmod +x script.sh</div><div class="cd">صلاحية تنفيذ</div></div>
+  <div class="cmd"><div class="cc">sudo -l</div><div class="cd">أوامر root المتاحة</div></div>
+  <div class="cmd"><div class="cc">ip a</div><div class="cd">عنوان IP</div></div>
+  <div class="cmd"><div class="cc">ps aux | grep X</div><div class="cd">ابحث عن عملية</div></div>
+  <div class="cmd"><div class="cc">kill -9 PID</div><div class="cd">أوقف عملية فوراً</div></div>
+  <div class="cmd"><div class="cc">sudo apt install X</div><div class="cd">تثبيت أداة</div></div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- QUIZ -->
+<section class="quiz" id="quiz">
+<h4>🧩 اختبر نفسك</h4>
+<div class="qsub">15 سؤال على المحاور الثمانية. اختار وهتشوف الصح فوراً.</div>
+<div id="qc"></div>
+<div class="score" id="sc"></div>
+</section>
+
+<footer>
+<span style="color:var(--cyan)">█</span> Kali Linux Fundamentals &nbsp;//&nbsp; <b>دكتور / محمود احمد</b> <span style="color:var(--cyan)">█</span><br>
+<span style="opacity:.5">"The quieter you become, the more you are able to hear."</span>
+</footer>
+</div>
+
+<script>
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement,mx=h.scrollHeight-h.clientHeight;
+  prog.firstElementChild.style.width=(mx>0?(h.scrollTop/mx*100):0)+'%';
+});
+
+const Q=[
+  {q:"Kali Linux مبني على أي توزيعة؟",o:["Ubuntu","Arch Linux","Debian","Fedora"],a:2,e:"Kali مبني على Debian، مثله مثل Ubuntu، لكن مخصص للأمن السيبراني."},
+  {q:"ما وظيفة الأمر pwd؟",o:["عرض ملفات المجلد","معرفة المجلد الحالي","حذف مجلد","إنشاء ملف"],a:1,e:"pwd = Print Working Directory. يعرضلك المسار الكامل للمجلد اللي أنت فيه."},
+  {q:"لعرض الملفات المخفية مع التفاصيل، نستخدم؟",o:["ls -l","ls -a","ls -la","ls -h"],a:2,e:"ls -la = ls -l (تفصيلي) + ls -a (المخفية). الأكثر استخداماً."},
+  {q:"المجلد /etc في لينكس يحتوي؟",o:["ملفات المستخدمين","البرامج المثبتة","إعدادات النظام","الملفات المؤقتة"],a:2,e:"/etc يحتوي ملفات الإعدادات — مثل /etc/passwd للمستخدمين و/etc/hosts للـ DNS."},
+  {q:"لنسخ مجلد كامل مع محتواه؟",o:["cp folder/","cp -r folder/","copy folder/","cp -a folder/"],a:1,e:"cp -r = recursive copy. بدون -r بيظهر error لو المجلد فيه ملفات."},
+  {q:"chmod 755 يعني؟",o:["rwxrwxrwx","rwxr-xr-x","rw-r--r--","rwx------"],a:1,e:"7=rwx (المالك)، 5=r-x (المجموعة)، 5=r-x (الآخرون). شائع جداً للـ scripts."},
+  {q:"لإيقاف عملية برقمها (PID) فوراً؟",o:["stop 1234","kill 1234","pkill 1234","kill -9 1234"],a:3,e:"kill -9 = SIGKILL = إجبار الإيقاف فوراً. kill عادي (SIGTERM) بيطلب من العملية تُوقف نفسها — ممكن تتجاهل."},
+  {q:"أين توجد ملفات السجلات (logs) في لينكس؟",o:["/bin/logs","/tmp/logs","/var/log","/etc/logs"],a:2,e:"/var/log يحتوي كل سجلات النظام: syslog, auth.log, apache/error.log وغيرها."},
+  {q:"لتشغيل أمر بصلاحيات root؟",o:["run command","admin command","sudo command","root command"],a:2,e:"sudo (Super User DO) يمنحك صلاحيات root مؤقتاً لتنفيذ الأمر."},
+  {q:"ما الفرق بين rm و rm -r؟",o:["لا فرق","rm يحذف ملفات فقط، rm -r يحذف مجلدات مع محتواها","rm أسرع","rm -r أكثر أماناً"],a:1,e:"rm بيحذف ملفات فقط. لحذف مجلد وكل محتواه تحتاج -r (recursive)."},
+  {q:"لعرض عنوان IP الخاص بجهازك؟",o:["ipconfig","ifconfig","ip a","netstat"],a:2,e:"ip a (أو ip addr) هو الأمر الحديث في لينكس لعرض network interfaces والـ IP addresses."},
+  {q:"sudo apt update يعمل إيه؟",o:["يحدث كل البرامج المثبّتة","يحدّث قوائم الحزم فقط","يثبّت برامج جديدة","يحذف البرامج القديمة"],a:1,e:"apt update يحدّث قاعدة بيانات الحزم فقط (مش البرامج نفسها). للتحديث الفعلي: apt upgrade."},
+  {q:"الأمر sudo -l يعرض؟",o:["قائمة المستخدمين","الأوامر المتاحة لك بصلاحيات sudo","سجل استخدام sudo","إعدادات sudo"],a:1,e:"sudo -l مهم جداً في اختبار الاختراق — يعرضلك الأوامر اللي تقدر تشغّلها كـ root بدون باسوورد."},
+  {q:"لماذا يُستخدم 2>/dev/null مع بعض الأوامر؟",o:["لزيادة السرعة","لتحويل الـ output لملف","لتجاهل رسائل الخطأ (stderr)","لتشغيل في الـ background"],a:2,e:"2> = توجيه stderr. /dev/null = سلّة المهملات. النتيجة: تختفي رسائل Permission denied ومش بتزعجك."},
+  {q:"أين توجد الـ Wordlists الجاهزة في Kali؟",o:["/home/wordlists","/usr/share/wordlists","/etc/wordlists","/var/wordlists"],a:1,e:"/usr/share/wordlists هو المجلد الافتراضي في Kali، ومنه rockyou.txt الشهير."}
+];
+
+let done=0,correct=0;
+const cont=document.getElementById('qc');
+Q.forEach((q,qi)=>{
+  const d=document.createElement('div');
+  d.className='qitem';
+  let opts='';
+  q.o.forEach((x,oi)=>{opts+=`<button class="opt" data-q="${qi}" data-o="${oi}">${x}</button>`;});
+  d.innerHTML=`<div class="qq">${qi+1}. ${q.q}</div>${opts}<div class="qexp" id="e${qi}">${q.e}</div>`;
+  cont.appendChild(d);
+});
+cont.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+  const qi=+b.dataset.q,oi=+b.dataset.o;
+  const bs=cont.querySelectorAll(`.opt[data-q="${qi}"]`);
+  if([...bs].some(x=>x.classList.contains('lock')))return;
+  bs.forEach(x=>{x.classList.add('lock');if(+x.dataset.o===Q[qi].a)x.classList.add('correct');});
+  if(oi!==Q[qi].a)b.classList.add('wrong');else correct++;
+  document.getElementById('e'+qi).classList.add('show');
+  done++;
+  if(done===Q.length){
+    const s=document.getElementById('sc');s.classList.add('show');
+    const t=Q.length;
+    const msg=correct>=t-1?'🏆 ممتاز — Kali Expert!':correct>=Math.ceil(t*.7)?'👏 كويس جداً — راجع اللي فاتك.':'📚 رجّع المحاور وطبّق الأوامر بإيدك.';
+    s.innerHTML=`نتيجتك: <span style="color:var(--cyan)">${correct}/${t}</span> — ${msg}`;
+  }
+}));
+</script>
+</body>
+</html>
